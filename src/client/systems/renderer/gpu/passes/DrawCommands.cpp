@@ -245,7 +245,9 @@ namespace perlin {
 
     bool RenderContext_rhi::UseMultiDraw() const {
         static const bool off = PERLIN_ENV("PERLIN_NO_MDI") != nullptr;
-        return !off && gpu.Caps().features.multi_draw_indirect;
+        if (off || !gpu.Caps().features.multi_draw_indirect)
+            return false;
+        return gpu.Api() != conduit::api::opengl || frame.glMultiDraw;
     }
 
     conduit::buffer_handle RenderContext_rhi::CpuTerrainLocalIndices() {
@@ -906,7 +908,7 @@ namespace perlin {
         }
         const float tiles[4] = {params.waterTile, params.lavaTile, params.waterFlowTile, params.lavaFlowTile};
         uni.Set("u_tiles", tiles, 4);
-        uni.Vec4("u_chunk", 1.0f, 0.0f, 0.0f, 0.0f);
+        uni.Vec4("u_chunk", 1.0f, static_cast<float>(std::clamp(params.mipmapLevels, 0, 4)), 0.0f, 0.0f);
         if (javaActive)
             FeedJavaUniforms(params);
     }

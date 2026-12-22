@@ -264,6 +264,12 @@ namespace perlin::worldview {
             }
         }
 
+        if (!options.renderFog) {
+            fog.color.w = 0.0f;
+            fog.environmentalStart = fog.environmentalEnd = 1000000.0f;
+            fog.renderDistanceStart = fog.renderDistanceEnd = 1000000.0f;
+            fog.skyEnd = fog.cloudEnd = 1000000.0f;
+        }
         modHost.ApplyModFog(fog);
         if (replayCtl.Playing()) {
             const auto& scene = replayStudio.Scene();
@@ -436,6 +442,9 @@ namespace perlin::worldview {
         params.renderDistanceFogEnd = fog.renderDistanceEnd;
         params.skyFogEnd = fog.skyEnd;
         params.cloudFogEnd = fog.cloudEnd;
+        params.terrainPrepass = options.terrainPrepass;
+        params.glMultiDraw = options.glMultiDraw;
+        params.mipmapLevels = std::clamp(options.mipmapLevels, 0, 4);
         params.rgss = graphics.rgss;
         params.antiAliasing = options.antiAliasing;
         {
@@ -521,6 +530,9 @@ namespace perlin::worldview {
         auto& eye = f.eye;
         auto& params = f.params;
         params.sky.enabled = dimension == Dimension::Overworld;
+        params.sky.skyDome = options.renderSky;
+        params.sky.sunMoon = options.renderSunMoon;
+        params.sky.stars = options.renderStars;
         std::copy_n(glm::value_ptr(env.skyColor), 3, params.sky.skyColor);
         params.sky.sunAngle = env.sunAngle;
         params.sky.moonAngle = env.moonAngle;

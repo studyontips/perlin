@@ -279,6 +279,8 @@ namespace perlin {
         uint64_t remapSeen = 0, pluginLightingSeen = 0;
         TerrainLighting terrainLighting = TerrainLighting::Java;
         bool cullLeavesApplied = false;
+        bool smoothLightingApplied = true;
+        int biomeBlendApplied = 2;
         uint64_t meshFormatSeen = 0;
         int viewChunkX = 0, viewChunkZ = 0;
         std::chrono::steady_clock::time_point lastEvict{};

@@ -83,6 +83,8 @@ namespace perlin {
     }
 
     bool Input::IsKeyDown(int key) const {
+        if (key == Key::Shift)
+            return keys[Key::Shift & 0xFF] || keys[Key::LeftShift & 0xFF] || keys[Key::RightShift & 0xFF];
         return keys[key & 0xFF];
     }
     bool Input::IsMouseDown(int button) const {

@@ -90,8 +90,8 @@ namespace perlin::screen {
                 logUi = {};
             return;
         }
-        bool resume =
-            host.screens.IsOpen(Id::Death) || host.screens.IsOpen(Id::Inventory) || host.chat.IsOpen();
+        bool resume = host.screens.IsOpen(Id::Death) || host.screens.IsOpen(Id::Inventory) ||
+                      host.chat.IsOpen() || services.modRequest.customOpen;
         if (optionsUi.bindCapture < 0)
             for (const auto& t : host.inputManager.TakeTyped()) {
                 if (optionsUi.typingRow >= 0) {
@@ -197,7 +197,8 @@ namespace perlin::screen {
             this->view = 0;
             hud.Overlay().ClearOverlay();
             host.screens.Close(*this);
-            if (!host.chat.IsOpen() && !host.screens.IsOpen(Id::Death) && !host.screens.IsOpen(Id::Inventory))
+            if (!host.chat.IsOpen() && !host.screens.IsOpen(Id::Death) &&
+                !host.screens.IsOpen(Id::Inventory) && !services.modRequest.customOpen)
                 host.input.SetTextMode(false);
             return;
         }

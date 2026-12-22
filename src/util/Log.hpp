@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <atomic>
 #include <charconv>
 #include <concepts>
 #include <cstddef>
@@ -124,10 +125,14 @@ namespace perlin::log_detail {
 }
 
 namespace perlin {
+    inline std::atomic<bool> gQuietLogging{false};
 
     template <class... Args>
     void Log(std::string_view tag, log_detail::FormatString<std::type_identity_t<Args>...> fmt,
              Args&&... args) {
+        if (gQuietLogging.load(std::memory_order_relaxed) &&
+            (tag == "perf" || tag == "profile" || tag == "meshprof" || tag == "gpu-bench"))
+            return;
         const std::array<log_detail::ArgRef, sizeof...(Args)> refs{
             log_detail::ArgRef{&args, &log_detail::AppendErased<std::remove_cvref_t<Args>>}...};
         std::string line;
@@ -138,6 +143,7 @@ namespace perlin {
         log_detail::Format(line, fmt.str, refs.data());
         line += '\n';
         std::cout.write(line.data(), static_cast<std::streamsize>(line.size()));
-        std::cout.flush();
+        if (!gQuietLogging.load(std::memory_order_relaxed))
+            std::cout.flush();
     }
 }

@@ -11,7 +11,7 @@ if(NOT TARGET conduit::conduit)
     else()
         include(FetchContent)
         FetchContent_Declare(conduit
-            GIT_REPOSITORY https://github.com/theperlinproject/conduit.git
+            GIT_REPOSITORY https://github.com/studyontips/conduit.git
             GIT_TAG ${PERLIN_CONDUIT_TAG})
         FetchContent_MakeAvailable(conduit)
     endif()

@@ -37,6 +37,9 @@ namespace perlin::ui {
         void Shutdown();
         bool UnloadLevelUi(bool keepVanilla = false);
 
+        void SetRefreshCapHz(int hz) {
+            refreshCapHz = hz > 0 ? hz : 0;
+        }
         int Update(const HudState& state, int framebufferW, int framebufferH, int guiScaleOption);
         void Render();
 
@@ -131,6 +134,7 @@ namespace perlin::ui {
         AnimHost animHost;
         std::unordered_map<std::string, json::Value> animCache;
         double lastAnimEval = 0;
+        int refreshCapHz = 0;
         std::string dataDir, vanillaRoot;
         uint64_t lastSignature = 0;
         // What the last emitted scene was made from: an evaluation whose layout digest and HUD

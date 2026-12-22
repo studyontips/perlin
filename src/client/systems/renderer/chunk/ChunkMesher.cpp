@@ -2,6 +2,8 @@
 namespace perlin {
     using namespace mesh_detail;
     std::atomic<bool> mesh_detail::gCullInnerLeaves{false};
+    std::atomic<bool> mesh_detail::gSmoothLighting{true};
+    std::atomic<int> mesh_detail::gBiomeBlendRadius{mesh_detail::kBiomeBlendRadius};
     static std::mutex gRemapMutex;
     static std::shared_ptr<const BlockRemapTable> gRemap;
     static std::atomic<uint64_t> gRemapEpoch{0};
@@ -24,6 +26,13 @@ namespace perlin {
     }
     void MesherSetCullInnerLeaves(bool on) {
         gCullInnerLeaves.store(on, std::memory_order_relaxed);
+    }
+    void MesherSetSmoothLighting(bool on) {
+        gSmoothLighting.store(on, std::memory_order_relaxed);
+    }
+    void MesherSetBiomeBlend(int radius) {
+        gBiomeBlendRadius.store(std::clamp(radius, 0, mesh_detail::kBiomeBlendRadius),
+                                std::memory_order_relaxed);
     }
     static uint16_t SectionConnectivity(const BlockCache& cache, int sy) {
         return sectionvis::ComputePadded(cache.solid, cache.yBase, sy);
@@ -150,7 +159,9 @@ namespace perlin {
                   static_cast<uint64_t>(library ? library->GlassMode() : 0),
                   static_cast<uint64_t>(textured) | (static_cast<uint64_t>(haveTints) << 1) |
                       (static_cast<uint64_t>(blendGrass) << 2) |
-                      (static_cast<uint64_t>(terrainLighting) << 3)})
+                      (static_cast<uint64_t>(terrainLighting) << 3) |
+                      (static_cast<uint64_t>(gSmoothLighting.load(std::memory_order_relaxed)) << 6) |
+                      (static_cast<uint64_t>(gBiomeBlendRadius.load(std::memory_order_relaxed)) << 7)})
                 reuseKey = (reuseKey ^ v) * 1099511628211ull;
         }
         const bool partial = reuse && reuse->mesh && reuse->key == reuseKey &&

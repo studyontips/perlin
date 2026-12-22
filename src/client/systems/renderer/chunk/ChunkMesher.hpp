@@ -38,6 +38,8 @@ namespace perlin {
     void MeshProfilePrint();
     void MesherInvalidateCaches();
     void MesherSetCullInnerLeaves(bool on);
+    void MesherSetSmoothLighting(bool on);
+    void MesherSetBiomeBlend(int radius);
     struct BlockMaterial {
         float opacity = 1.0f;
         bool fullbright = false;

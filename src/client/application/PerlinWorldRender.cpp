@@ -44,6 +44,7 @@ namespace perlin {
                                                            input.FreeCursor() || !live || screens.AnyCoveringOpen());
             if (ui::UiExperiments())
                 hud->Overlay().SetPrimaryDown(pointerUi && input.MenuPrimaryDown());
+            hud->SetRefreshCapHz(options.hudRefreshHz);
             hud->Update(hudState, fbW, fbH, replayStudio.GuiScaleOption(fbW, fbH));
             if (pause.optionsUi.touchEditing) {
                 if (!pause.optionsUi.touchEditHidden) {

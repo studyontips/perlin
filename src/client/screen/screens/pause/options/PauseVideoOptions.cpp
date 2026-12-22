@@ -310,6 +310,81 @@ namespace perlin::screen {
                 });
             }
         }
+        void AddVideoFpsMods(OptionsModel& m, Options& options) {
+            m.Group(settings::Page::Performance, "FPS Mods");
+            m.Header("FPS Mods");
+            m.Toggle("Render Fog", options.renderFog);
+            m.Toggle("Render Sky", options.renderSky);
+            m.Toggle("Sun & Moon", options.renderSunMoon);
+            m.Toggle("Stars", options.renderStars);
+            m.Toggle("Weather (Rain/Snow)", options.renderWeather);
+            m.Toggle("Animated Textures", options.animatedTextures);
+            m.Toggle("Smooth Lighting (AO)", options.smoothLighting);
+            m.Toggle("Cull Inner Leaves", options.cullInnerLeaves);
+            m.Slider("Biome Blend",
+                     options.biomeBlend == 0 ? i18n::TrOr("options.off", "OFF")
+                                             : (options.biomeBlend == 1 ? std::string("3x3") : std::string("5x5")),
+                     static_cast<float>(std::clamp(options.biomeBlend, 0, 2)) / 2.0f, [&options](float f) {
+                         options.biomeBlend = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 2.0f));
+                     });
+            m.Slider("Mipmap Levels",
+                     options.mipmapLevels == 0 ? i18n::TrOr("options.off", "OFF")
+                                               : std::to_string(options.mipmapLevels),
+                     static_cast<float>(std::clamp(options.mipmapLevels, 0, 4)) / 4.0f, [&options](float f) {
+                         options.mipmapLevels =
+                             static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 4.0f));
+                     });
+            m.Toggle("Particles", options.renderParticles);
+            m.Slider("Max Particles",
+                     options.maxParticles == 0 ? i18n::TrOr("options.off", "OFF")
+                                               : std::to_string(options.maxParticles),
+                     static_cast<float>(options.maxParticles) / 4000.0f, [&options](float f) {
+                         const int steps = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 40.0f));
+                         options.maxParticles = steps * 100;
+                     });
+            m.Slider("Entity Distance", std::to_string(options.entityDistance) + " blocks",
+                     static_cast<float>(options.entityDistance - 16) / 80.0f, [&options](float f) {
+                         const int steps = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 10.0f));
+                         options.entityDistance = 16 + steps * 8;
+                     });
+            m.Slider("Block Entity Distance",
+                     options.blockEntityDistance == 0 ? i18n::TrOr("options.off", "OFF")
+                                                      : std::to_string(options.blockEntityDistance) + " blocks",
+                     static_cast<float>(options.blockEntityDistance) / 64.0f, [&options](float f) {
+                         const int steps = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 8.0f));
+                         options.blockEntityDistance = steps * 8;
+                     });
+            m.Slider("Nametag Distance",
+                     options.nametagDistance == 0 ? i18n::TrOr("options.off", "OFF")
+                                                  : std::to_string(options.nametagDistance) + " blocks",
+                     static_cast<float>(options.nametagDistance) / 64.0f, [&options](float f) {
+                         const int steps = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 8.0f));
+                         options.nametagDistance = steps * 8;
+                     });
+            m.rows.push_back({"HUD Refresh Rate",
+                              options.hudRefreshHz == 0 ? std::string("Unlimited")
+                                                        : std::to_string(options.hudRefreshHz) + " Hz",
+                              -1.0f, [&options](float, bool click) {
+                                  if (!click)
+                                      return;
+                                  static constexpr int kHudChoices[] = {0, 60, 30, 15};
+                                  size_t at = 0;
+                                  for (size_t i = 0; i < std::size(kHudChoices); i++)
+                                      if (kHudChoices[i] == options.hudRefreshHz)
+                                          at = i;
+                                  options.hudRefreshHz = kHudChoices[(at + 1) % std::size(kHudChoices)];
+                              }});
+            m.Toggle("Terrain Depth Prepass", options.terrainPrepass);
+            m.Toggle("OpenGL MultiDraw", options.glMultiDraw);
+            m.rows.push_back({"Chunk Mesh Workers",
+                              options.meshWorkers == 0 ? std::string("Auto")
+                                                       : std::to_string(options.meshWorkers),
+                              -1.0f, [&options](float, bool click) {
+                                  if (click)
+                                      options.meshWorkers = (options.meshWorkers + 1) % 4;
+                              }});
+            m.Toggle("Fast Quiet Logs", options.quietLogging);
+        }
     }
 
     void PauseScreen::BuildVideoOptions(OptionsModel& m, PauseFrame& f) {
@@ -333,6 +408,7 @@ namespace perlin::screen {
         AddVideoCamera(m, services.options);
         AddVideoZoom(m, services.options);
         AddVideoPerformance(m, services.options);
+        AddVideoFpsMods(m, services.options);
 #ifdef PERLIN_SINGLEPLAYER
         m.Header(i18n::TrOr("perlin.benchmark.header", "Benchmark"));
         m.rows.push_back(

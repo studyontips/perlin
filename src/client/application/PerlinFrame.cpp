@@ -893,7 +893,9 @@ namespace perlin {
             animationAt += elapsedAnimationTicks * BlockLibrary::kAnimationTick;
             animationStep += static_cast<uint64_t>(elapsedAnimationTicks);
             // Keep time advancing in menus, but upload only the current sample when the world returns.
-            if (platform::kOs != platform::Os::Android || f.live || loop->previewLevel) {
+            gQuietLogging.store(options.quietLogging, std::memory_order_relaxed);
+            if (options.animatedTextures &&
+                (platform::kOs != platform::Os::Android || f.live || loop->previewLevel)) {
                 frame::ProfileScope profile(frame::Profiler::TileAnimation);
                 levelRenderer->TickAnimation(animationStep);
             }

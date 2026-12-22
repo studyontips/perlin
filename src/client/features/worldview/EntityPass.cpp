@@ -384,8 +384,10 @@ namespace perlin::worldview {
             ein.selfShadow = packShadows;
         }
         ein.ownNametag = options.thirdPersonNametag;
+        ein.maxDistance = static_cast<float>(options.entityDistance);
+        ein.maxNametagDistance = static_cast<float>(options.nametagDistance);
         ein.ownLeftHanded = options.hand.leftHanded;
-        ein.nametags = options.showHud || replayCtl.Playing();
+        ein.nametags = (options.showHud || replayCtl.Playing()) && options.nametagDistance > 0;
         ein.nametagBackground = options.nametagBackground;
         ein.nametagShadow = options.nametagShadow;
         ein.perlinBadges = options.perlinBadges;
@@ -661,12 +663,15 @@ namespace perlin::worldview {
     }
 
     void EntityPass::RenderBlockEntityPass(FrameContext& f, const entity::EntityRenderer::FrameIn& ein) {
+        if (options.blockEntityDistance <= 0)
+            return;
         auto& live = f.live;
         {
             specialBlocks.clear();
             blockEntityDraws.clear();
             if (levelRenderer) {
-                levelRenderer->CollectSpecials(camera.x, camera.z, 64.0f, specialBlocks);
+                levelRenderer->CollectSpecials(camera.x, camera.z,
+                                               static_cast<float>(options.blockEntityDistance), specialBlocks);
                 static const BlockEntityStore emptyStore;
                 entity::BuildBlockEntityDraws(specialBlocks, live ? live->BlockEntities() : emptyStore,
                                               blockEntityDraws);
@@ -869,15 +874,21 @@ namespace perlin::worldview {
             }
         particleClock += f.localPaused ? 0.0f : std::min(dt, 0.25f);
         frame::ProfileScope particleScope(frame::Profiler::Particles);
-        for (int steps = 0; particleClock >= 0.05 && steps < 5; steps++, particleClock -= 0.05)
-            particles.Tick(pw, glm::dvec3(camera.x, camera.y, camera.z));
-        if (particleClock > 0.2)
-            particleClock = 0;
-        dataParticles.Update(f.localPaused ? 0.0f : std::min(dt, 0.1f), dataWorld);
         particleQuads.clear();
-        pw.frustum = ein.frustum;
-        particles.Collect(static_cast<float>(particleClock / 0.05), pw, particleQuads,
-                          ui::UiExperiments() ? options.hiddenParticleKinds : 0u);
+        if (options.renderParticles && options.maxParticles > 0) {
+            for (int steps = 0; particleClock >= 0.05 && steps < 5; steps++, particleClock -= 0.05)
+                particles.Tick(pw, glm::dvec3(camera.x, camera.y, camera.z));
+            if (particleClock > 0.2)
+                particleClock = 0;
+            dataParticles.Update(f.localPaused ? 0.0f : std::min(dt, 0.1f), dataWorld);
+            pw.frustum = ein.frustum;
+            particles.Collect(static_cast<float>(particleClock / 0.05), pw, particleQuads,
+                              ui::UiExperiments() ? options.hiddenParticleKinds : 0u);
+            if (particleQuads.size() > static_cast<size_t>(options.maxParticles))
+                particleQuads.resize(static_cast<size_t>(options.maxParticles));
+        } else {
+            particleClock = 0;
+        }
         fireSprites.clear();
         for (const entity::Entity& burner : entities) {
             const bool selfBurning = burner.isSelf && hudState.burning;
@@ -908,8 +919,11 @@ namespace perlin::worldview {
         const bool detachedPlayerEffects = cameraDetached && live && live->Camera().PoseActive() && playerEffects;
         ein.screenFire = hudState.burning && playerEffects && (ein.firstPerson || detachedPlayerEffects) &&
                          hudState.mode != ui::GameMode::Spectator;
-        ein.particles = &particleQuads;
-        ein.dataParticles = !ui::UiExperiments() || options.packParticles ? &dataParticles : nullptr;
+        ein.particles = (options.renderParticles && options.maxParticles > 0) ? &particleQuads : nullptr;
+        ein.dataParticles = (options.renderParticles && options.maxParticles > 0 &&
+                             (!ui::UiExperiments() || options.packParticles))
+                                ? &dataParticles
+                                : nullptr;
         // Only lighting is needed after simulation. The collision cache is local to this pass.
         dataWorld.solid = {};
         ein.dataWorld = std::move(dataWorld);
@@ -932,6 +946,8 @@ namespace perlin::worldview {
     }
 
     void EntityPass::RenderWeather(FrameContext& f) {
+        if (!options.renderWeather)
+            return;
         auto& frameStart = f.frameStart;
         auto& live = f.live;
         auto& rain = f.rain;

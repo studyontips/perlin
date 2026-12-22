@@ -325,18 +325,20 @@ namespace perlin::mesh_detail {
         std::array<float, 4> sum{0, 0, 0, 0};
         std::array<float, 4> own{0, 0, 0, 0};
         int count = 0;
+        const int blendRadius =
+            std::clamp(gBiomeBlendRadius.load(std::memory_order_relaxed), 0, kBiomeBlendRadius);
         if (blk.blockUniform < 0) {
             blk.blockCentre = cache.Biome(x, y, z);
             blk.blockUniform = 1;
-            for (int dz = -kBiomeBlendRadius; dz <= kBiomeBlendRadius && blk.blockUniform; dz++)
-                for (int dx = -kBiomeBlendRadius; dx <= kBiomeBlendRadius; dx++)
+            for (int dz = -blendRadius; dz <= blendRadius && blk.blockUniform; dz++)
+                for (int dx = -blendRadius; dx <= blendRadius; dx++)
                     if (cache.Biome(x + dx, y, z + dz) != blk.blockCentre) {
                         blk.blockUniform = 0;
                         break;
                     }
         }
         const int centre = blk.blockCentre;
-        const bool uniform = blk.blockUniform == 1;
+        const bool uniform = blk.blockUniform == 1 || blendRadius == 0;
         if (uniform && !grassAt(centre, x, z)) {
             TintKey k{app, tile, texHash, centre};
             auto mit = tintMemo.find(k);
@@ -354,8 +356,8 @@ namespace perlin::mesh_detail {
         auto bit = blendMemo.find(blendKey);
         if (bit != blendMemo.end())
             return bit->second;
-        for (int dz = -kBiomeBlendRadius; dz <= kBiomeBlendRadius; dz++)
-            for (int dx = -kBiomeBlendRadius; dx <= kBiomeBlendRadius; dx++) {
+        for (int dz = -blendRadius; dz <= blendRadius; dz++)
+            for (int dx = -blendRadius; dx <= blendRadius; dx++) {
                 const int sx = x + dx, sz = z + dz;
                 const int sample = cache.Biome(sx, y, sz);
                 const auto* tint = grassAt(sample, sx, sz);

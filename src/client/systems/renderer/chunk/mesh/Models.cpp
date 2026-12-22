@@ -276,8 +276,17 @@ namespace perlin::mesh_detail {
             FirstCornerOffset(nrm, first);
             const int center[3] = {blk.x + (flush ? nrm[0] : 0), blk.y + (flush ? nrm[1] : 0),
                                    blk.z + (flush ? nrm[2] : 0)};
-            const float shadeCenter = AoShade(m.cache, m.library, center[0], center[1], center[2]);
             const PackedLight lightCenter = m.LightAt(center);
+            if (!gSmoothLighting.load(std::memory_order_relaxed)) {
+                for (int s1 = 0; s1 < 2; s1++)
+                    for (int s2 = 0; s2 < 2; s2++) {
+                        out.ao[s1][s2] = 1.0f;
+                        out.block[s1][s2] = lightCenter.block;
+                        out.sky[s1][s2] = lightCenter.sky;
+                    }
+                return;
+            }
+            const float shadeCenter = AoShade(m.cache, m.library, center[0], center[1], center[2]);
             CornerShade shades[2][2];
             m.ShadeFace(center, nrm, axis1, axis2, first, shadeCenter, lightCenter, shades);
             for (int s1 = 0; s1 < 2; s1++)

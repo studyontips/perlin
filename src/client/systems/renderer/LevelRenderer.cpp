@@ -49,9 +49,15 @@ namespace perlin {
     LevelRenderer::LevelRenderer(RenderContext& context, const Options& options)
         : context(context), options(options), lightRegistry(LightRegistry::Instance()) {
         blocks->SetFancy(options.fancyGraphics);
+        smoothLightingApplied = options.smoothLighting;
+        biomeBlendApplied = std::clamp(options.biomeBlend, 0, 2);
+        MesherSetSmoothLighting(smoothLightingApplied);
+        MesherSetBiomeBlend(biomeBlendApplied);
         BlockLibrary::SetLiveTilePx(blocks->OwnTilePx());
         const auto policy = DefaultRenderWorkers();
-        const unsigned threads = WorkerOverride(PERLIN_ENV("PERLIN_MESH_THREADS"), policy.mesh, 1, 64);
+        const unsigned configuredMesh =
+            options.meshWorkers > 0 ? static_cast<unsigned>(std::clamp(options.meshWorkers, 1, 3)) : policy.mesh;
+        const unsigned threads = WorkerOverride(PERLIN_ENV("PERLIN_MESH_THREADS"), configuredMesh, 1, 64);
         maxInFlight = threads * 2;
         done.reserve(maxInFlight + 3);
         drainedDone.reserve(maxInFlight + 3);

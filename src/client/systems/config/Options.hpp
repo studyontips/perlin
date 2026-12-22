@@ -225,6 +225,26 @@ namespace perlin {
         const Binding& GetPadKey(Action action) const {
             return padKeys[static_cast<size_t>(action)];
         }
+        bool renderFog = true;
+        bool renderSky = true;
+        bool renderSunMoon = true;
+        bool renderStars = true;
+        bool renderWeather = true;
+        bool animatedTextures = true;
+        bool smoothLighting = true;
+        int biomeBlend = 2;
+        int mipmapLevels = 4;
+        bool renderParticles = true;
+        int maxParticles = 1000;
+        int entityDistance = 96;
+        int blockEntityDistance = 64;
+        int nametagDistance = 64;
+        int hudRefreshHz = 0;
+        bool terrainPrepass = true;
+        bool glMultiDraw = true;
+        int meshWorkers = 0;
+        bool quietLogging = true;
+
         void SetPadKey(Action action, Binding binding) {
             padKeys[static_cast<size_t>(action)] = binding;
         }
@@ -252,12 +272,15 @@ namespace perlin {
             g.clouds = options.clouds;
             g.cloudRange = options.cloudRange;
             g.rgss = options.rgss;
+            g.ambientOcclusion = options.smoothLighting;
+            g.biomeBlendRadius = std::clamp(options.biomeBlend, 0, 5);
+            g.mipmapLevels = std::clamp(options.mipmapLevels, 0, 4);
             if (!options.fancyGraphics) {
                 g.ambientOcclusion = false;
-                g.biomeBlendRadius = 1;
+                g.biomeBlendRadius = std::min(g.biomeBlendRadius, 1);
                 g.fancyClouds = false;
                 g.cloudRange = 32;
-                g.mipmapLevels = 2;
+                g.mipmapLevels = std::min(g.mipmapLevels, 2);
                 g.cutoutLeaves = false;
                 g.rgss = false;
             }

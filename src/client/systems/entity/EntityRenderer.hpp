@@ -89,6 +89,7 @@ namespace perlin::entity {
             std::function<glm::ivec2(const glm::dvec3&)> lightLevels;
             bool firstPerson = true;
             float maxDistance = 96.0f;
+            float maxNametagDistance = 64.0f;
             float cameraYaw = 0, cameraPitch = 0;
             double worldTicks = 0;
             const Frustum* frustum = nullptr;

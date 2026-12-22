@@ -574,11 +574,13 @@ namespace perlin {
         // the clear value. Drawing after opaque terrain avoids shading sky
         // pixels hidden by the world. Do not defer custom/pack skies.
         uint32_t depthWidth = 0, depthHeight = 0;
-        const bool skyLate = !javaActive && !pack && !packActive && frame.sky.enabled &&
+        const bool wantAnySky =
+            frame.sky.skyDome || frame.sky.sunMoon || frame.sky.stars || frame.sky.customCount > 0;
+        const bool skyLate = !javaActive && !pack && !packActive && frame.sky.enabled && wantAnySky &&
                              frame.sky.customCount == 0 && !meshes.Empty() &&
                              (gpu.Api() == conduit::api::d3d12 || gpu.Api() == conduit::api::vulkan) &&
                              gpu::SafeModeLevel().load() == 0 && OcclusionTarget(depthWidth, depthHeight);
-        if (!pack && !skyLate)
+        if (!pack && !skyLate && wantAnySky)
             DrawSky();
         meshes.ReleaseEmptyPages();
         {
@@ -785,6 +787,7 @@ namespace perlin {
                                                         views[static_cast<size_t>(View::World)].h));
             tuner.BeginFrame(canMeasure ? TunerSceneKey() : 0, canMeasure);
             terrainPrepass =
+                frame.terrainPrepass &&
                 tuner.Choose(gpu::Tunable::TerrainPrepass, supported, !stockD3D && !gpu::GpuFeatures::TileBased(profile));
             tunerSample = tuner.Sample();
         }

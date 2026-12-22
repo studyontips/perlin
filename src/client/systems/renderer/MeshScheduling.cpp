@@ -801,6 +801,14 @@ namespace perlin {
             MesherSetCullInnerLeaves(cullLeavesApplied);
             InvalidateMeshes(true);
         }
+        const int wantBlend = std::clamp(options.biomeBlend, 0, 2);
+        if (options.smoothLighting != smoothLightingApplied || wantBlend != biomeBlendApplied) {
+            smoothLightingApplied = options.smoothLighting;
+            biomeBlendApplied = wantBlend;
+            MesherSetSmoothLighting(smoothLightingApplied);
+            MesherSetBiomeBlend(biomeBlendApplied);
+            InvalidateMeshes(true);
+        }
         {
             const auto now = std::chrono::steady_clock::now();
             if (lastUpdate.time_since_epoch().count() != 0) {

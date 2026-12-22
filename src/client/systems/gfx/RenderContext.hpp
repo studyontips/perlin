@@ -30,6 +30,9 @@ namespace perlin {
 
     struct SkyFrame {
         bool enabled = false;
+        bool skyDome = true;
+        bool sunMoon = true;
+        bool stars = true;
         float skyColor[3] = {};
         float sunAngle = 0.0f;
         float moonAngle = 0.0f;
@@ -136,6 +139,8 @@ namespace perlin {
         int shadowQuality = 2;
         int shadowDistance = 0;
         bool shadowEntities = true;
+        bool terrainPrepass = true;
+        bool glMultiDraw = true;
         int cameraMedium = 0;
         float waterSurfaceAbove = 0.0f;
         float menuBlur = 0.0f;
@@ -162,6 +167,7 @@ namespace perlin {
         int eyeSkyLight = 15, eyeBlockLight = 0;
         bool fullbright = false;
         int renderDistance = 8;
+        int mipmapLevels = 4;
         char biome[48] = "minecraft:plains";
         float thunder = 0.0f;
         int biomePrecipitation = -1;

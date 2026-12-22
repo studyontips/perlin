@@ -187,6 +187,8 @@ namespace perlin::mesh_detail {
     void FaceAxes(const int* normal, int& axis1, int& axis2);
     void FirstCornerOffset(const int* normal, int (&first)[3]);
     extern std::atomic<bool> gCullInnerLeaves;
+    extern std::atomic<bool> gSmoothLighting;
+    extern std::atomic<int> gBiomeBlendRadius;
     extern thread_local bool tFullbright;
     extern std::atomic<uint32_t> gMemoGlobal;
     void ResetBlockMemo(BlockLibrary* library);

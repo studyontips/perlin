@@ -2,6 +2,7 @@
 #include "client/systems/config/RenderResolution.hpp"
 #include "client/systems/config/AntiAliasing.hpp"
 #include "util/Paths.hpp"
+#include "util/Log.hpp"
 #include "util/AndroidDataPath.hpp"
 #include "util/Platform.hpp"
 #include <SDL3/SDL_locale.h>
@@ -65,6 +66,28 @@ namespace perlin {
         constexpr int kOptionsVersion = 6;
     }
     namespace stored {
+        struct FpsModsSettings {
+            bool renderFog = true;
+            bool renderSky = true;
+            bool renderSunMoon = true;
+            bool renderStars = true;
+            bool renderWeather = true;
+            bool animatedTextures = true;
+            bool smoothLighting = true;
+            int biomeBlend = 2;
+            int mipmapLevels = 4;
+            bool renderParticles = true;
+            int maxParticles = 1000;
+            int entityDistance = 96;
+            int blockEntityDistance = 64;
+            int nametagDistance = 64;
+            int hudRefreshHz = 0;
+            bool terrainPrepass = true;
+            bool glMultiDraw = true;
+            int meshWorkers = 0;
+            bool quietLogging = true;
+        };
+
         struct Stored {
             int maxFps = Options::kDefaultFpsCap;
             bool vsync = Options::kDefaultVsync;
@@ -187,6 +210,7 @@ namespace perlin {
             bool bedrockAnimations = false;
             std::string attackIndicator = "crosshair";
             std::vector<std::string> emoteSlots{"wave"};
+            FpsModsSettings fpsMods{};
         };
     }
 
@@ -571,6 +595,29 @@ namespace perlin {
         o.paperDollScale = std::clamp(stored.paperDollScale, 0.5f, 2.5f);
         o.glintSpeed = std::clamp(stored.glintSpeed, 0.0f, 1.0f);
         o.glintStrength = std::clamp(stored.glintStrength, 0.0f, 1.0f);
+        o.renderFog = stored.fpsMods.renderFog;
+        o.renderSky = stored.fpsMods.renderSky;
+        o.renderSunMoon = stored.fpsMods.renderSunMoon;
+        o.renderStars = stored.fpsMods.renderStars;
+        o.renderWeather = stored.fpsMods.renderWeather;
+        o.animatedTextures = stored.fpsMods.animatedTextures;
+        o.smoothLighting = stored.fpsMods.smoothLighting;
+        o.biomeBlend = std::clamp(stored.fpsMods.biomeBlend, 0, 2);
+        o.mipmapLevels = std::clamp(stored.fpsMods.mipmapLevels, 0, 4);
+        o.renderParticles = stored.fpsMods.renderParticles;
+        o.maxParticles = std::clamp(stored.fpsMods.maxParticles, 0, 4000);
+        o.entityDistance = std::clamp(stored.fpsMods.entityDistance, 16, 96);
+        o.blockEntityDistance = std::clamp(stored.fpsMods.blockEntityDistance, 0, 64);
+        o.nametagDistance = std::clamp(stored.fpsMods.nametagDistance, 0, 64);
+        o.hudRefreshHz = (stored.fpsMods.hudRefreshHz == 15 || stored.fpsMods.hudRefreshHz == 30 ||
+                          stored.fpsMods.hudRefreshHz == 60)
+                             ? stored.fpsMods.hudRefreshHz
+                             : 0;
+        o.terrainPrepass = stored.fpsMods.terrainPrepass;
+        o.glMultiDraw = stored.fpsMods.glMultiDraw;
+        o.meshWorkers = std::clamp(stored.fpsMods.meshWorkers, 0, 3);
+        o.quietLogging = stored.fpsMods.quietLogging;
+        gQuietLogging.store(o.quietLogging, std::memory_order_relaxed);
         return o;
     }
 
@@ -700,6 +747,25 @@ namespace perlin {
         stored.jumpTilt = jumpTilt;
         stored.hiddenParticleKinds = hiddenParticleKinds;
         stored.packParticles = packParticles;
+        stored.fpsMods.renderFog = renderFog;
+        stored.fpsMods.renderSky = renderSky;
+        stored.fpsMods.renderSunMoon = renderSunMoon;
+        stored.fpsMods.renderStars = renderStars;
+        stored.fpsMods.renderWeather = renderWeather;
+        stored.fpsMods.animatedTextures = animatedTextures;
+        stored.fpsMods.smoothLighting = smoothLighting;
+        stored.fpsMods.biomeBlend = biomeBlend;
+        stored.fpsMods.mipmapLevels = mipmapLevels;
+        stored.fpsMods.renderParticles = renderParticles;
+        stored.fpsMods.maxParticles = maxParticles;
+        stored.fpsMods.entityDistance = entityDistance;
+        stored.fpsMods.blockEntityDistance = blockEntityDistance;
+        stored.fpsMods.nametagDistance = nametagDistance;
+        stored.fpsMods.hudRefreshHz = hudRefreshHz;
+        stored.fpsMods.terrainPrepass = terrainPrepass;
+        stored.fpsMods.glMultiDraw = glMultiDraw;
+        stored.fpsMods.meshWorkers = meshWorkers;
+        stored.fpsMods.quietLogging = quietLogging;
 
         std::string out;
         if (glz::write<glz::opts{.prettify = true}>(stored, out))

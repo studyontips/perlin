@@ -510,20 +510,26 @@ namespace perlin::mesh_detail {
             float col[4][3], lt[4][2], kv[4], ao[4];
             const int center[3] = {x + f.nx, y + f.ny, z + f.nz};
             const int normal[3] = {f.nx, f.ny, f.nz};
-            int axis1, axis2, first[3];
-            FaceAxes(normal, axis1, axis2);
-            FirstCornerOffset(normal, first);
-            const float shadeCenter = AoShade(cache(), library(), center[0], center[1], center[2]);
             const PackedLight lightCenter = m.LightAt(center);
+            const bool smooth = !water && gSmoothLighting.load(std::memory_order_relaxed);
+            int axis1 = 0, axis2 = 0, first[3]{};
             const int origin[3] = {x, y, z};
             CornerShade shades[2][2];
-            if (!water)
+            if (smooth) {
+                FaceAxes(normal, axis1, axis2);
+                FirstCornerOffset(normal, first);
+                const float shadeCenter = AoShade(cache(), library(), center[0], center[1], center[2]);
                 m.ShadeFace(center, normal, axis1, axis2, first, shadeCenter, lightCenter, shades);
+            }
             for (int i = 0; i < 4; i++) {
                 if (water) {
                     ao[i] = 1.0f;
                     lt[i][0] = blk.cellLight.block;
                     lt[i][1] = blk.cellLight.sky;
+                } else if (!smooth) {
+                    ao[i] = 1.0f;
+                    lt[i][0] = lightCenter.block;
+                    lt[i][1] = lightCenter.sky;
                 } else {
                     const int a = f.cells[i][axis1] - origin[axis1] > 0 ? 1 : 0;
                     const int b = f.cells[i][axis2] - origin[axis2] > 0 ? 1 : 0;

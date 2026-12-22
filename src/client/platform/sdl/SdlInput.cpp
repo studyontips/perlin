@@ -135,8 +135,9 @@ namespace {
         case SDL_SCANCODE_SPACE:
             return K::Space;
         case SDL_SCANCODE_LSHIFT:
+            return K::LeftShift;
         case SDL_SCANCODE_RSHIFT:
-            return K::Shift;
+            return K::RightShift;
         case SDL_SCANCODE_LCTRL:
         case SDL_SCANCODE_RCTRL:
             return K::Control;

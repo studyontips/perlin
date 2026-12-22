@@ -498,6 +498,7 @@ namespace perlin {
                 !deps.screenFlags().inventory)
                 deps.input.SetTextMode(false);
         }
+        deps.uiRequest.customOpen = customOpen;
 
         const abi::Screen screen = CurrentScreen();
         if (screen == abi::Screen::None)

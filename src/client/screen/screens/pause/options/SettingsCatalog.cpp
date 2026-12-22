@@ -303,6 +303,25 @@ namespace perlin::screen {
             o.upscaleTargetFps = saved.upscaleTargetFps;
             o.upscaleSharpness = saved.upscaleSharpness;
             o.frameGen = saved.frameGen;
+            o.renderFog = saved.renderFog;
+            o.renderSky = saved.renderSky;
+            o.renderSunMoon = saved.renderSunMoon;
+            o.renderStars = saved.renderStars;
+            o.renderWeather = saved.renderWeather;
+            o.animatedTextures = saved.animatedTextures;
+            o.smoothLighting = saved.smoothLighting;
+            o.biomeBlend = saved.biomeBlend;
+            o.mipmapLevels = saved.mipmapLevels;
+            o.renderParticles = saved.renderParticles;
+            o.maxParticles = saved.maxParticles;
+            o.entityDistance = saved.entityDistance;
+            o.blockEntityDistance = saved.blockEntityDistance;
+            o.nametagDistance = saved.nametagDistance;
+            o.hudRefreshHz = saved.hudRefreshHz;
+            o.terrainPrepass = saved.terrainPrepass;
+            o.glMultiDraw = saved.glMultiDraw;
+            o.meshWorkers = saved.meshWorkers;
+            o.quietLogging = saved.quietLogging;
             break;
         case Page::Animations:
             o.glintSpeed = saved.glintSpeed;

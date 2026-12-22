@@ -310,13 +310,13 @@ namespace perlin {
             ResetBindings();
             return;
         }
-        {
+        if (sky.skyDome) {
             const Source indices{fanIdx, 0};
             Submit(skyView, drawState(Program::Sky, gpu::VertexLayout::Terrain), {topSky, 0}, &indices,
                    conduit::index_type::u16, 0, skyFanIndexCount);
         }
 
-        if (!javaActive && !softwareRayTracing && sky.sunrise[3] > 0.001f) {
+        if (sky.skyDome && !javaActive && !softwareRayTracing && sky.sunrise[3] > 0.001f) {
             glm::mat4 pose = glm::rotate(view, kHalfPi, glm::vec3(1.0f, 0.0f, 0.0f));
             const float flip = std::sin(sky.sunAngle) < 0.0f ? 3.14159265358979323846f : 0.0f;
             pose = glm::rotate(pose, flip + kHalfPi, glm::vec3(0.0f, 0.0f, 1.0f));
@@ -351,7 +351,7 @@ namespace perlin {
             BindTexture("s_sky", customSkyTex[index].handle, gpu::SamplerKind::PointClamp);
             return true;
         };
-        if (!javaActive && !softwareRayTracing && (sunTex.used || sky.sunTexture >= 0)) {
+        if (sky.sunMoon && !javaActive && !softwareRayTracing && (sunTex.used || sky.sunTexture >= 0)) {
             matrix(body(sky.sunAngle, 30.0f));
             DrawState s = drawState(Program::Celestial, gpu::VertexLayout::Texture);
             if (!replaced(sky.sunTexture, sky.sunBlend, s)) {
@@ -361,7 +361,7 @@ namespace perlin {
             }
             Submit(skyView, s, {sunVerts, 0}, &quad, conduit::index_type::u16, 0, 6);
         }
-        if (!javaActive && !softwareRayTracing && (moonTex.used || sky.moonTexture >= 0)) {
+        if (sky.sunMoon && !javaActive && !softwareRayTracing && (moonTex.used || sky.moonTexture >= 0)) {
             matrix(body(sky.moonAngle, 20.0f));
             DrawState s = drawState(Program::Celestial, gpu::VertexLayout::Texture);
             if (!replaced(sky.moonTexture, sky.moonBlend, s)) {
@@ -372,7 +372,7 @@ namespace perlin {
             Submit(skyView, s, {moonVerts, static_cast<uint64_t>(sky.moonPhase) * 4 * sizeof(TextureVertex)},
                    &quad, conduit::index_type::u16, 0, 6);
         }
-        if (!javaActive && sky.starBrightness > 0.0f) {
+        if (sky.stars && !javaActive && sky.starBrightness > 0.0f) {
             matrix(glm::rotate(celestial, sky.starAngle, glm::vec3(1.0f, 0.0f, 0.0f)));
             uni.Vec4("u_modulator", sky.starBrightness, sky.starBrightness, sky.starBrightness,
                      sky.starBrightness);
@@ -381,7 +381,7 @@ namespace perlin {
             const Source indices{starIdx, 0};
             Submit(skyView, s, {starVerts, 0}, &indices, conduit::index_type::u16, 0, starIndexCount);
         }
-        if (sky.darkDisc && sky.customCount == 0) {
+        if (sky.skyDome && sky.darkDisc && sky.customCount == 0) {
             matrix(glm::translate(view, glm::vec3(0.0f, 12.0f, 0.0f)));
             uni.Vec4("u_modulator", 0.0f, 0.0f, 0.0f, 1.0f);
             const Source indices{fanIdx, 0};

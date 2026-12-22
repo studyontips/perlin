@@ -6,5 +6,6 @@ namespace perlin::mods {
         int openView = -1;
         int openPage = 0;
         std::string settingsFor;
+        bool customOpen = false;
     };
 }

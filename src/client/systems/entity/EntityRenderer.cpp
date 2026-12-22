@@ -474,8 +474,10 @@ namespace perlin::entity {
             (e.isSelf && (in.firstPerson || !in.ownNametag)))
             return;
         const double d2 = glm::dot(delta, delta);
-        const double range = java ? (e.Has(flag::Sneaking) ? 32. : 64.) : (e.isPlayer ? 64. : 16.);
-        if (d2 >= range * range)
+        const double range =
+            std::min(java ? (e.Has(flag::Sneaking) ? 32. : 64.) : (e.isPlayer ? 64. : 16.),
+                     static_cast<double>(in.maxNametagDistance));
+        if (range <= 0.0 || d2 >= range * range)
             return;
         std::optional<std::string> javaLabel;
         if (java)

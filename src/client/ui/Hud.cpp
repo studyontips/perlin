@@ -530,14 +530,15 @@ namespace perlin::ui {
         }
 
         animHost.now = now;
+        const bool throttled = refreshCapHz > 0 && !rebuilt && !resized && lastSignature != 0 &&
+                               (now - lastAnimEval) < (1.0 / static_cast<double>(refreshCapHz));
         const bool animTick = animHost.animating && now - lastAnimEval >= 1.0 / 60.0;
         // The viewport is checked separately above. Reuse the input fingerprint
         // instead of traversing chat, hotbar and scoreboard twice on every change.
         const uint64_t signature = incomingSignature;
         const uint64_t currentFontVersion = uint64_t(McFont::Instance().Version()) + TenFont::Revision();
-        if (!rebuilt && !resized && !animTick && signature == lastSignature &&
-            fontVersion == currentFontVersion &&
-            filterVersion == HudFilterVersion()) {
+        if (throttled || (!rebuilt && !resized && !animTick && signature == lastSignature &&
+                          fontVersion == currentFontVersion && filterVersion == HudFilterVersion())) {
             backend.Update();
             return scale;
         }
