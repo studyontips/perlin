@@ -56,7 +56,6 @@ jobs:
             os: ubuntu-24.04
             appimage: x86_64
             cache_size: 1G
-            snapshot: true
 
     steps:
       - uses: actions/checkout@v4
@@ -110,39 +109,12 @@ jobs:
       - name: Set up ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
-          save: ${{ github.event_name == 'push' && !matrix.snapshot }}
-          restore: ${{ !matrix.snapshot }}
+          save: ${{ github.event_name == 'push' }}
+          restore: true
           verbose: 1
           key: native-${{ matrix.name }}
           install: detect
-          max-size: ${{ matrix.cache_size || '500M' }}
-
-      - name: Restore recent native compiler snapshot
-        id: snapshot
-        if: matrix.snapshot
-        continue-on-error: true
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SNAPSHOT: compiler-${{ matrix.name }}
-        run: |
-          set -euo pipefail
-          cache_dir=$(ccache --get-config cache_dir)
-          [[ -n "$cache_dir" && "$cache_dir" != / ]] || exit 1
-          echo "dir=$cache_dir" >> "$GITHUB_OUTPUT"
-          api="repos/$GITHUB_REPOSITORY/actions"
-          candidates=$(gh api "$api/artifacts?name=$SNAPSHOT&per_page=20" --jq '
-            .artifacts[] | select(.expired == false and .workflow_run.head_branch == "main" and
-            .workflow_run.head_repository_id == .workflow_run.repository_id) | .workflow_run.id')
-          for run in $candidates; do
-            trusted=$(gh api "$api/runs/$run" --jq '.event == "push" and .path == ".github/workflows/build.yml" and .head_branch == "main"')
-            [[ "$trusted" == true ]] || continue
-            gh run download "$run" -n "$SNAPSHOT" -D "$RUNNER_TEMP/snapshot"
-            mkdir -p "$cache_dir"
-            cp -R "$RUNNER_TEMP/snapshot/." "$cache_dir/"
-            ccache --zero-stats
-            break
-          done
+          max-size: ${{ matrix.cache_size || '1G' }}
 
       - name: Configure (Unix)
         shell: bash
@@ -164,17 +136,6 @@ jobs:
         env:
           NINJA_STATUS: "[%f/%t] %r running, %es elapsed: "
         run: python tools/ci/build_logged.py --log build/native-build.log -- cmake --build build --config Release --parallel -- -k 0
-
-      - name: Save short-lived native compiler snapshot
-        if: github.event_name == 'push' && matrix.snapshot && steps.snapshot.outputs.dir != ''
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: compiler-${{ matrix.name }}
-          path: ${{ steps.snapshot.outputs.dir }}
-          compression-level: 0
-          retention-days: 1
-          overwrite: true
 
       - name: Upload complete failed build log
         if: failure() && steps.native-build.outcome == 'failure'
@@ -236,6 +197,7 @@ jobs:
           fi
           sudo cp .tools/appimagetool /usr/local/bin/appimagetool
           export APPIMAGE_RUNTIME_FILE="$PWD/.tools/runtime"
+          mkdir -p pkg
           sh tools/package/make-appimage.sh dist "pkg/Perlin-${{ matrix.name }}.AppImage" ${{ matrix.appimage }}
           "pkg/Perlin-${{ matrix.name }}.AppImage" --appimage-extract >/dev/null
           test -x squashfs-root/usr/lib/perlin/Perlin && test -s squashfs-root/io.perlin.client.desktop
