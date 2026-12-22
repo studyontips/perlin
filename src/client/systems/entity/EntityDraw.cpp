@@ -518,7 +518,7 @@ namespace perlin::entity {
             draw.shadowOnly = shadowOnlyPass;
             const UiLayer target = dollModel ? dollLayer : fpModel ? UiLayer::Hand : UiLayer::World;
             renderer->UiSubmit(target, draw);
-            if (layer.glint && !shadowOnlyPass) {
+            if (layer.glint && in.enchantGlint && !shadowOnlyPass) {
                 if (!armorGlintTexture)
                     armorGlintTexture = ui::CreateGlintTexture(*renderer);
                 if (armorGlintTexture) {

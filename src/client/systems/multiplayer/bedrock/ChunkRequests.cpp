@@ -338,6 +338,8 @@ namespace perlin {
     }
 
     void bedrock::ChunkPipeline::LogChunkStats() {
+        if (gQuietLogging.load(std::memory_order_relaxed))
+            return;
         auto& loading = game.loadProgress;
 
         auto now = std::chrono::steady_clock::now();

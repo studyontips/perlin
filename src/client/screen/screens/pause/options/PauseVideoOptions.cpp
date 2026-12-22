@@ -347,12 +347,24 @@ namespace perlin::screen {
                          const int steps = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 10.0f));
                          options.entityDistance = 16 + steps * 8;
                      });
+            m.Slider("Dropped Item Distance",
+                     options.itemDistance == 0 ? std::string("Same")
+                                               : std::to_string(options.itemDistance) + " blocks",
+                     static_cast<float>(options.itemDistance) / 64.0f, [&options](float f) {
+                         const int steps = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 16.0f));
+                         options.itemDistance = steps * 4;
+                     });
             m.Slider("Block Entity Distance",
                      options.blockEntityDistance == 0 ? i18n::TrOr("options.off", "OFF")
                                                       : std::to_string(options.blockEntityDistance) + " blocks",
                      static_cast<float>(options.blockEntityDistance) / 64.0f, [&options](float f) {
                          const int steps = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 8.0f));
                          options.blockEntityDistance = steps * 8;
+                     });
+            m.Slider("Particle Distance", std::to_string(options.particleDistance) + " blocks",
+                     static_cast<float>(options.particleDistance - 16) / 80.0f, [&options](float f) {
+                         const int steps = static_cast<int>(std::lround(std::clamp(f, 0.0f, 1.0f) * 10.0f));
+                         options.particleDistance = 16 + steps * 8;
                      });
             m.Slider("Nametag Distance",
                      options.nametagDistance == 0 ? i18n::TrOr("options.off", "OFF")
@@ -374,6 +386,8 @@ namespace perlin::screen {
                                           at = i;
                                   options.hudRefreshHz = kHudChoices[(at + 1) % std::size(kHudChoices)];
                               }});
+            m.Toggle("Entity Frustum Culling", options.entityFrustumCull);
+            m.Toggle("Render Enchant Glint", options.enchantGlint);
             m.Toggle("Terrain Depth Prepass", options.terrainPrepass);
             m.Toggle("OpenGL MultiDraw", options.glMultiDraw);
             m.rows.push_back({"Chunk Mesh Workers",

@@ -159,7 +159,8 @@ namespace perlin {
             auto t = std::chrono::steady_clock::now();
             if (game.networkStats.diagAt.time_since_epoch().count() == 0) {
                 game.networkStats.diagAt = t;
-            } else if (t - game.networkStats.diagAt >= std::chrono::seconds(5)) {
+            } else if (!gQuietLogging.load(std::memory_order_relaxed) &&
+                       t - game.networkStats.diagAt >= std::chrono::seconds(5)) {
                 game.networkStats.diagAt = t;
                 const auto received = game.networkStats.ReceiveTotals();
                 const uint64_t n = received.packets;

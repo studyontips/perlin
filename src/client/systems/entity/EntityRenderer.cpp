@@ -836,7 +836,9 @@ namespace perlin::entity {
         if (style && style->hidden)
             return;
         const glm::dvec3 delta = v.pos - in.camera;
-        if (glm::dot(delta, delta) > static_cast<double>(in.maxDistance) * in.maxDistance)
+        const float maxDist =
+            (e.isItem && in.maxItemDistance > 0.0f) ? std::min(in.maxDistance, in.maxItemDistance) : in.maxDistance;
+        if (glm::dot(delta, delta) > static_cast<double>(maxDist) * maxDist)
             return;
         if (e.dying && v.deathTime >= 1.0f)
             return;

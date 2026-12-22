@@ -79,10 +79,14 @@ namespace perlin {
             bool renderParticles = true;
             int maxParticles = 1000;
             int entityDistance = 96;
+            int itemDistance = 32;
             int blockEntityDistance = 64;
             int nametagDistance = 64;
+            int particleDistance = 48;
             int hudRefreshHz = 0;
-            bool terrainPrepass = true;
+            bool entityFrustumCull = true;
+            bool enchantGlint = true;
+            bool terrainPrepass = false;
             bool glMultiDraw = true;
             int meshWorkers = 0;
             bool quietLogging = true;
@@ -607,12 +611,16 @@ namespace perlin {
         o.renderParticles = stored.fpsMods.renderParticles;
         o.maxParticles = std::clamp(stored.fpsMods.maxParticles, 0, 4000);
         o.entityDistance = std::clamp(stored.fpsMods.entityDistance, 16, 96);
+        o.itemDistance = std::clamp(stored.fpsMods.itemDistance, 0, 64);
         o.blockEntityDistance = std::clamp(stored.fpsMods.blockEntityDistance, 0, 64);
         o.nametagDistance = std::clamp(stored.fpsMods.nametagDistance, 0, 64);
+        o.particleDistance = std::clamp(stored.fpsMods.particleDistance, 16, 96);
         o.hudRefreshHz = (stored.fpsMods.hudRefreshHz == 15 || stored.fpsMods.hudRefreshHz == 30 ||
                           stored.fpsMods.hudRefreshHz == 60)
                              ? stored.fpsMods.hudRefreshHz
                              : 0;
+        o.entityFrustumCull = stored.fpsMods.entityFrustumCull;
+        o.enchantGlint = stored.fpsMods.enchantGlint;
         o.terrainPrepass = stored.fpsMods.terrainPrepass;
         o.glMultiDraw = stored.fpsMods.glMultiDraw;
         o.meshWorkers = std::clamp(stored.fpsMods.meshWorkers, 0, 3);
@@ -759,9 +767,13 @@ namespace perlin {
         stored.fpsMods.renderParticles = renderParticles;
         stored.fpsMods.maxParticles = maxParticles;
         stored.fpsMods.entityDistance = entityDistance;
+        stored.fpsMods.itemDistance = itemDistance;
         stored.fpsMods.blockEntityDistance = blockEntityDistance;
         stored.fpsMods.nametagDistance = nametagDistance;
+        stored.fpsMods.particleDistance = particleDistance;
         stored.fpsMods.hudRefreshHz = hudRefreshHz;
+        stored.fpsMods.entityFrustumCull = entityFrustumCull;
+        stored.fpsMods.enchantGlint = enchantGlint;
         stored.fpsMods.terrainPrepass = terrainPrepass;
         stored.fpsMods.glMultiDraw = glMultiDraw;
         stored.fpsMods.meshWorkers = meshWorkers;

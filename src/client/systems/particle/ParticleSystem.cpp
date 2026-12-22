@@ -909,6 +909,8 @@ namespace perlin::particle {
 
     void ParticleSystem::Collect(float partial, const WorldAccess& world, std::vector<Quad>& out,
                                  unsigned hiddenKinds) const {
+        const double maxDist2 =
+            world.maxDistance > 0.0f ? static_cast<double>(world.maxDistance) * world.maxDistance : 0.0;
         out.reserve(out.size() + particles.size());
         for (const Particle& p : particles) {
             if (p.delay > 0 || (hiddenKinds & (1u << static_cast<unsigned>(p.kind))))
@@ -916,6 +918,11 @@ namespace perlin::particle {
 
             Quad q;
             q.centre = p.prev + (p.pos - p.prev) * static_cast<double>(partial);
+            if (maxDist2 > 0.0) {
+                const glm::dvec3 d = q.centre - world.camera;
+                if (glm::dot(d, d) > maxDist2)
+                    continue;
+            }
             const float t =
                 (static_cast<float>(p.age) + partial) / static_cast<float>(std::max(p.lifetime, 1));
             float size = p.quadSize;

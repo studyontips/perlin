@@ -309,8 +309,53 @@ namespace perlin {
         const double floored = std::floor(input.ticks);
         const float partial = static_cast<float>(input.ticks - floored);
         const int64_t tick = static_cast<int64_t>(floored);
-        const Environment last = Evaluate(input, tick - 1);
-        Environment now = Evaluate(input, tick);
+
+        // Cache per-integer-tick evaluations (BadOptimizations-style) so high-FPS frames within a tick
+        // only interpolate changing fractional progress when lighting/weather/biome inputs match.
+        struct EnvTickCache {
+            bool valid = false;
+            int64_t tick = 0;
+            Dimension dimension = Dimension::Overworld;
+            float rain = 0.0f, thunder = 0.0f;
+            std::optional<glm::vec3> biomeSky, biomeFog;
+            Environment last{}, now{};
+        };
+        static thread_local EnvTickCache cache;
+        const auto sameOptVec = [](const std::optional<glm::vec3>& a, const std::optional<glm::vec3>& b) {
+            if (a.has_value() != b.has_value())
+                return false;
+            if (!a)
+                return true;
+            return std::abs(a->r - b->r) < 1e-4f && std::abs(a->g - b->g) < 1e-4f &&
+                   std::abs(a->b - b->b) < 1e-4f;
+        };
+        const bool hit = cache.valid && cache.tick == tick && cache.dimension == input.dimension &&
+                         std::abs(cache.rain - input.rain) < 1e-4f &&
+                         std::abs(cache.thunder - input.thunder) < 1e-4f &&
+                         sameOptVec(cache.biomeSky, input.biomeSkyColor) &&
+                         sameOptVec(cache.biomeFog, input.biomeFogColor);
+        if (!hit) {
+            if (cache.valid && cache.tick + 1 == tick && cache.dimension == input.dimension &&
+                std::abs(cache.rain - input.rain) < 1e-4f &&
+                std::abs(cache.thunder - input.thunder) < 1e-4f &&
+                sameOptVec(cache.biomeSky, input.biomeSkyColor) &&
+                sameOptVec(cache.biomeFog, input.biomeFogColor)) {
+                cache.last = cache.now;
+                cache.now = Evaluate(input, tick);
+            } else {
+                cache.last = Evaluate(input, tick - 1);
+                cache.now = Evaluate(input, tick);
+            }
+            cache.tick = tick;
+            cache.dimension = input.dimension;
+            cache.rain = input.rain;
+            cache.thunder = input.thunder;
+            cache.biomeSky = input.biomeSkyColor;
+            cache.biomeFog = input.biomeFogColor;
+            cache.valid = true;
+        }
+        const Environment& last = cache.last;
+        const Environment& now = cache.now;
 
         const auto mix = [partial](auto a, auto b) {
             return glm::mix(a, b, partial);

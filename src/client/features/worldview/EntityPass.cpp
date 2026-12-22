@@ -385,7 +385,9 @@ namespace perlin::worldview {
         }
         ein.ownNametag = options.thirdPersonNametag;
         ein.maxDistance = static_cast<float>(options.entityDistance);
+        ein.maxItemDistance = static_cast<float>(options.itemDistance);
         ein.maxNametagDistance = static_cast<float>(options.nametagDistance);
+        ein.enchantGlint = options.enchantGlint;
         ein.ownLeftHanded = options.hand.leftHanded;
         ein.nametags = (options.showHud || replayCtl.Playing()) && options.nametagDistance > 0;
         ein.nametagBackground = options.nametagBackground;
@@ -431,7 +433,7 @@ namespace perlin::worldview {
         ein.ownRangedUseTicks = handRenderer.RangedUseTicks(f.partial);
         ein.ownConsumeTicks = handRenderer.ConsumeTicks(f.partial);
         ein.ownSpyglassScope = handRenderer.Scoping();
-        ein.frustum = &frustum;
+        ein.frustum = options.entityFrustumCull ? &frustum : nullptr;
         ein.sectionReached = [this](int sx, int sy, int sz) {
             return renderer->SectionReached(sx, sy, sz);
         };
@@ -882,6 +884,8 @@ namespace perlin::worldview {
                 particleClock = 0;
             dataParticles.Update(f.localPaused ? 0.0f : std::min(dt, 0.1f), dataWorld);
             pw.frustum = ein.frustum;
+            pw.camera = glm::dvec3(camera.x, camera.y, camera.z);
+            pw.maxDistance = static_cast<float>(options.particleDistance);
             particles.Collect(static_cast<float>(particleClock / 0.05), pw, particleQuads,
                               ui::UiExperiments() ? options.hiddenParticleKinds : 0u);
             if (particleQuads.size() > static_cast<size_t>(options.maxParticles))

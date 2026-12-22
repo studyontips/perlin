@@ -454,9 +454,12 @@ namespace perlin {
                          std::to_string(b.def.x) + ":" + std::to_string(b.def.y) + ":" +
                          std::to_string(b.def.width) + ":" + std::to_string(b.def.height) + "|";
         const int w = static_cast<int>(hud.GuiWidth()), h = static_cast<int>(hud.GuiHeight());
+        const bool hasLayer = hud.Overlay().HasPluginLayer();
+        if (modLayerShown && !hasLayer)
+            modLayerShown = false;
         const uint64_t version = mm.LayerVersion();
-        if (modLayerShown && version == modLayerVersion && w == modLayerW && h == modLayerH &&
-            onScreen == modLayerOnScreen && buttonKey == modLayerButtons)
+        if (modLayerShown && hasLayer && version == modLayerVersion && w == modLayerW &&
+            h == modLayerH && onScreen == modLayerOnScreen && buttonKey == modLayerButtons)
             return;
         modLayerVersion = version;
         modLayerW = w;

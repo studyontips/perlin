@@ -60,6 +60,8 @@ namespace perlin::particle {
         std::function<glm::ivec2(const glm::dvec3&)> lightLevels;
         std::function<std::optional<glm::dvec3>(uint32_t)> entityPosition;
         const Frustum* frustum = nullptr;
+        glm::dvec3 camera{0.0};
+        float maxDistance = 0.0f;
     };
 
     struct TileChoice {

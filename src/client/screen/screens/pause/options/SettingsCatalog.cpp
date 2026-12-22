@@ -315,9 +315,13 @@ namespace perlin::screen {
             o.renderParticles = saved.renderParticles;
             o.maxParticles = saved.maxParticles;
             o.entityDistance = saved.entityDistance;
+            o.itemDistance = saved.itemDistance;
             o.blockEntityDistance = saved.blockEntityDistance;
             o.nametagDistance = saved.nametagDistance;
+            o.particleDistance = saved.particleDistance;
             o.hudRefreshHz = saved.hudRefreshHz;
+            o.entityFrustumCull = saved.entityFrustumCull;
+            o.enchantGlint = saved.enchantGlint;
             o.terrainPrepass = saved.terrainPrepass;
             o.glMultiDraw = saved.glMultiDraw;
             o.meshWorkers = saved.meshWorkers;

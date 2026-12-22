@@ -354,7 +354,7 @@ namespace perlin::worldview {
         params.motionBlur = options.motionBlur;
         params.bloom = options.bloom;
         params.glintSpeed = options.glintSpeed;
-        params.glintStrength = options.glintStrength;
+        params.glintStrength = options.enchantGlint ? options.glintStrength : 0.0f;
         params.shadowQuality = options.shadowQuality;
         params.shadowDistance = options.shadowDistance;
         params.shadowEntities = options.shadowEntities;

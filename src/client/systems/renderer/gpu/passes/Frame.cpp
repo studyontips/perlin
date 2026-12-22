@@ -586,12 +586,14 @@ namespace perlin {
                           tunerSample);
         if (const auto timing = features.TakeTunerTiming();
             timing.sample && tuner.Observe(timing.sample, timing.ms)) {
-            Log("render", "device tuning: {} {} (current {} ms, alternative {} ms)",
-                gpu::TunableName(tuner.LastKnob()), tuner.Value(tuner.LastKnob()) ? "on" : "off",
-                tuner.LastCurrentMs(), tuner.LastOtherMs());
+            if (!gQuietLogging.load(std::memory_order_relaxed))
+                Log("render", "device tuning: {} {} (current {} ms, alternative {} ms)",
+                    gpu::TunableName(tuner.LastKnob()), tuner.Value(tuner.LastKnob()) ? "on" : "off",
+                    tuner.LastCurrentMs(), tuner.LastOtherMs());
             SaveDeviceTuner();
         }
-        if (terrainCrossover.Observe(features.TakeTerrainTiming()))
+        if (terrainCrossover.Observe(features.TakeTerrainTiming()) &&
+            !gQuietLogging.load(std::memory_order_relaxed))
             Log("render", "terrain CPU/GPU trial: {} sections, selected {}, baseline {} ms, alternate {} ms",
                 terrainCrossover.Sections(), terrainCrossover.ChoiceCpu() ? "CPU" : "GPU",
                 terrainCrossover.BaselineMs(), terrainCrossover.AlternateMs());

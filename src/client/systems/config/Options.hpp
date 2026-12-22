@@ -237,10 +237,14 @@ namespace perlin {
         bool renderParticles = true;
         int maxParticles = 1000;
         int entityDistance = 96;
+        int itemDistance = 32;
         int blockEntityDistance = 64;
         int nametagDistance = 64;
+        int particleDistance = 48;
         int hudRefreshHz = 0;
-        bool terrainPrepass = true;
+        bool entityFrustumCull = true;
+        bool enchantGlint = true;
+        bool terrainPrepass = false;
         bool glMultiDraw = true;
         int meshWorkers = 0;
         bool quietLogging = true;
