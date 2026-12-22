@@ -622,8 +622,11 @@ namespace perlin {
         static const bool gpuMarkers = gpu::ForceGpuCull(PERLIN_ENV("PERLIN_GPU_MARKERS"));
         const char* activeMarker = nullptr;
         const auto api = gpu.Api();
-        const bool normalizeOffsets = !PERLIN_ENV("PERLIN_NO_DIRECT_DRAW_OFFSETS") &&
-                                      (api == conduit::api::d3d12 || api == conduit::api::vulkan);
+        const bool normalizeOffsets =
+            !PERLIN_ENV("PERLIN_NO_DIRECT_DRAW_OFFSETS") &&
+            (api == conduit::api::d3d12 || api == conduit::api::vulkan ||
+             ((api == conduit::api::opengl || api == conduit::api::gles) &&
+              gpu.Caps().features.draw_indirect_first_instance));
         for (size_t i = 0; i < draws.size(); ++i) {
             const DrawCall& dc = draws[i];
             if (skipPipe && std::strcmp(gpu.PipelineName(dc.pipeline), skipPipe) == 0)

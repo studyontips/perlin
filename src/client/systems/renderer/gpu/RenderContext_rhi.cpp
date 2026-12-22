@@ -434,8 +434,11 @@ namespace perlin {
             const bool advancedQueues = !debugger && !s.validation && gpu::SafeModeLevel().load() == 0 &&
                                         (api == conduit::api::vulkan || api == conduit::api::d3d12);
             s.allowAsyncCompute = advancedQueues && selected.async_compute;
+            const uint64_t minRingChunk =
+                (!system.mobile() && !system.browser() && system.memory_bytes > (4ull << 30)) ? (4ull << 20)
+                                                                                              : (1ull << 20);
             s.ringChunkBytes =
-                std::clamp<uint64_t>(selected.upload_ring_bytes / s.framesInFlight, 1ull << 20, 8ull << 20);
+                std::clamp<uint64_t>(selected.upload_ring_bytes / s.framesInFlight, minRingChunk, 8ull << 20);
             s.terrainPageBytes = TerrainPageBytes(system.memory_bytes, system.logical_cores,
                                                   system.mobile() || system.browser());
 #ifdef __ANDROID__
